@@ -115,9 +115,35 @@ namespace Saga
 		}
 
 		/// <summary>
+		/// Same as CamToSection() but will find the first active section to cam to if the requested section is not active after restoring a session.
+		/// </summary>
+		public void CamToSectionSafe( int index, bool immediate = false, Action callback = null )
+		{
+			if ( index < 0 || index >= mapSections.Count )
+				index = 0;
+
+			int safeIndex = mapSections.FindIndex( x => x.isActive );
+			if ( safeIndex == -1 )
+			{
+				Utils.LogWarning( $"CamToSectionSafe()::No active map sections found, defaulting to index 0" );
+				safeIndex = 0;
+			}
+			if ( mapSections[index].isActive )
+				safeIndex = index;
+
+			var s = mapSections[Mathf.Clamp( safeIndex, 0, mapSections.Count - 1 )];
+			if ( s.invisibleUntilActivated )
+			{
+				callback?.Invoke();
+				return;
+			}
+			CamToSection( safeIndex, immediate, callback );
+		}
+
+		/// <summary>
 		/// Marks section as active, shows section, tiles and entities within (does NOT toggle IsActive for entities)
 		/// </summary>
-		public void ActivateMapSection( int index )
+		private void ActivateMapSection( int index )
 		{
 			mapSections[index].isActive = true;
 			foreach ( var tr in tileRenderers )
@@ -138,7 +164,7 @@ namespace Saga
 		/// <summary>
 		/// Hides a section and all entities within (does NOT toggle IsActive)
 		/// </summary>
-		public void DeactivateMapSection( int index )
+		private void DeactivateMapSection( int index )
 		{
 			foreach ( var tr in tileRenderers )
 			{
