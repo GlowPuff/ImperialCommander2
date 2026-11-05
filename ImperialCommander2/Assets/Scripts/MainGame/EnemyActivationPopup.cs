@@ -234,7 +234,7 @@ public class EnemyActivationPopup : MonoBehaviour
 			//get the bonus name
 			int idx = e.IndexOf( ':' );
 			bonusNameText.text = e.Substring( 0, idx );
-			bonusText.text = ReplaceGlyphs( e.Substring( idx + 1 ) ).Trim();
+			bonusText.text = Utils.ReplaceGlyphs( e.Substring( idx + 1 ) ).Trim();
 		}
 		catch ( Exception ex )
 		{
