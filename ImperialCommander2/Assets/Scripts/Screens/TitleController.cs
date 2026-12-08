@@ -227,7 +227,6 @@ public class TitleController : MonoBehaviour
 
 	public void OnNewGame()
 	{
-		//EventSystem.current.SetSelectedGameObject( null );
 		soundController.PlaySound( FX.Click );
 		soundController.PlaySound( 3 );
 
@@ -313,7 +312,6 @@ public class TitleController : MonoBehaviour
 
 	public void OnOptions()
 	{
-		//EventSystem.current.SetSelectedGameObject( null );
 		soundController.PlaySound( FX.Click );
 		GlowEngine.FindUnityObject<SettingsPanel>().Show(
 			( SettingsCommand s ) => OnExitAppButton(),
@@ -342,7 +340,6 @@ public class TitleController : MonoBehaviour
 
 	public void ToggleExpansion( Toggle t )
 	{
-		//EventSystem.current.SetSelectedGameObject( null );
 		soundController.PlaySound( FX.Click );
 		if ( t.isOn )
 			DataStore.AddExpansion( t.name );

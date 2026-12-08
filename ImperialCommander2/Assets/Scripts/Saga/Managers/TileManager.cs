@@ -128,10 +128,11 @@ namespace Saga
 				Utils.LogWarning( $"CamToSectionSafe()::No active map sections found, defaulting to index 0" );
 				safeIndex = 0;
 			}
+			//if the requested section is active, use that instead of the first active section
 			if ( mapSections[index].isActive )
 				safeIndex = index;
 
-			var s = mapSections[Mathf.Clamp( safeIndex, 0, mapSections.Count - 1 )];
+			var s = mapSections[safeIndex];
 			if ( s.invisibleUntilActivated )
 			{
 				callback?.Invoke();

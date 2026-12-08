@@ -22,7 +22,7 @@ namespace Saga
 		public Image faderOverlay;
 		public Transform infoBtnTX;
 		public Text roundText, currentThreatText, medPacText, timerText;
-		public Button activateImperialButton, endTurnButton, fameButton;
+		public Button activateImperialButton, endTurnButton, fameButton, dashboardButton;
 		public TextMeshProUGUI missionTitleText;
 		public GameObject zoomBar, timerContainer, mapViewToggleButton;
 		//POPUPS
@@ -56,6 +56,7 @@ namespace Saga
 		public bool debugUseAlly = false;
 
 		private float inputTimer = 0;
+		private Selectable lastSelected = null;
 
 		[HideInInspector]
 		public Sound sound;
@@ -103,9 +104,12 @@ namespace Saga
 
 			//make sure we bootstrap a debug session ONLY within Unity
 			if ( isDebugMode && Application.isEditor )
-				bootstrapDEBUG();//optionally pass a string of the official Mission ID, such as CORE1
-
-			//restoreDEBUG();//test restore session, comment this out for production build
+			{
+				//optionally pass a string of the official Mission ID, such as CORE1
+				bootstrapDEBUG();
+				//OR
+				//restoreDEBUG();//test restore session, comment this out for production build
+			}
 #endif
 
 			//apply settings
@@ -626,7 +630,7 @@ namespace Saga
 				yield return null;
 
 			tileManager.RestoreState( state.managerStates.tileManagerState );
-			tileManager.CamToSection( 0, true );
+			tileManager.CamToSectionSafe( 0, true );
 			tileManager.RestoreTiles();
 
 			GlowEngine.FindUnityObject<QuickMessage>().Show( DataStore.uiLanguage.uiMainApp.restoredMsgUC );
@@ -890,6 +894,9 @@ namespace Saga
 
 		public void OnSettings()
 		{
+			if ( InputManager.Instance.uiAnimationsPlaying )
+				return;
+
 			sound.PlaySound( FX.Click );
 			EventSystem.current.SetSelectedGameObject( null );
 			if ( !eventManager.IsUIHidden )
@@ -1108,30 +1115,8 @@ namespace Saga
 			Debug.Log( "SetMissionTranslation()::Finished setting translation" );
 		}
 
-		private void Update()
+		private void HandleHotkeys()
 		{
-			bool allActivated = false;
-			foreach ( Transform enemy in dgManager.enemyContainer )
-			{
-				SagaDGPrefab dg = enemy.GetComponent<SagaDGPrefab>();
-				if ( !dg.IsExhausted )
-					allActivated = true;
-			}
-			if ( allActivated )
-			{
-				activateImperialButton.interactable = true;
-				float s = GlowEngine.SineAnimation( .95f, 1, 10f );
-				activateImperialButton.transform.localScale = new Vector3( s, s );
-			}
-			else
-			{
-				activateImperialButton.interactable = false;
-				activateImperialButton.transform.localScale = Vector3.one;
-			}
-
-			endTurnButton.interactable = !activateImperialButton.interactable;
-
-			//generic keyboard input
 			inputTimer = Mathf.Max( inputTimer - Time.deltaTime, 0 );
 
 			if ( Input.anyKeyDown )
@@ -1188,6 +1173,61 @@ namespace Saga
 					}
 				}
 			}
+		}
+
+		private void Update()
+		{
+			bool allActivated = false;
+			foreach ( Transform enemy in dgManager.enemyContainer )
+			{
+				SagaDGPrefab dg = enemy.GetComponent<SagaDGPrefab>();
+				if ( !dg.IsExhausted )
+					allActivated = true;
+			}
+			if ( allActivated )
+			{
+				activateImperialButton.interactable = true;
+				float s = GlowEngine.SineAnimation( .95f, 1, 10f );
+				activateImperialButton.transform.localScale = new Vector3( s, s );
+			}
+			else
+			{
+				activateImperialButton.interactable = false;
+				activateImperialButton.transform.localScale = Vector3.one;
+			}
+
+			endTurnButton.interactable = !activateImperialButton.interactable;
+
+			//only process main screen if no panels are active
+			if ( InputManager.Instance.anyPanelsOpen )
+				return;
+			//generic keyboard input
+			HandleHotkeys();
+
+			//game controller input
+			InputFocusCheck();
+		}
+
+		private void InputFocusCheck()
+		{
+			if ( InputManager.Instance.settingsOpenCloseInput )
+			{
+				OnSettings();
+			}
+
+			GameObject selected = EventSystem.current.currentSelectedGameObject;
+
+			//set default selected button
+			if ( selected == null )
+			{
+				if ( lastSelected != null )
+					lastSelected.Select();
+				else
+					dashboardButton.Select();
+				selected = EventSystem.current.currentSelectedGameObject;
+				return;
+			}
+
 		}
 	}
 }

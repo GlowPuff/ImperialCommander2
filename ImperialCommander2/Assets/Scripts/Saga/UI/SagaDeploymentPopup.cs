@@ -43,6 +43,8 @@ namespace Saga
 
 		public void Show( DeployMode mode, bool skipThreatIncrease, bool isOptionalDeployment, Action callback = null, DeploymentGroupOverride ovrd = null )
 		{
+			InputManager.Instance.PushFocus( gameObject );
+
 			acceptInput = true;
 			gameObject.SetActive( true );
 			fader.color = new Color( 0, 0, 0, 0 );

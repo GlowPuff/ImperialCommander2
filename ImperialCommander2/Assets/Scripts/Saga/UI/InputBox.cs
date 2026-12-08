@@ -28,7 +28,7 @@ namespace Saga
 
 		public void Show( IEventAction eventAction, Action action = null )
 		{
-			EventSystem.current.SetSelectedGameObject( null );
+			InputManager.Instance.PushFocus( gameObject );
 
 			inputPrompt = eventAction as InputPrompt;
 			submitText.text = DataStore.uiLanguage.uiSettings.ok;

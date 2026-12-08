@@ -33,7 +33,7 @@ namespace Saga
 		/// </summary>
 		public void Show( IEventAction eventAction, Action action = null )
 		{
-			EventSystem.current.SetSelectedGameObject( null );
+			InputManager.Instance.PushFocus( gameObject );
 
 			questionPrompt = eventAction as QuestionPrompt;
 			//uiSetup.cancel is capitalized, make it "Cancel" instead

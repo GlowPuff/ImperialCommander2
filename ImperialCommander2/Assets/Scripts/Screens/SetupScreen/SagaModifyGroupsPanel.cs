@@ -460,7 +460,7 @@ namespace Saga
 				|| InputManager.Instance.GetFocusedInput( gameObject, FocusedInputType.Cancel ) )
 				OnClose();
 
-			if ( InputManager.Instance.HasFocus()
+			if ( InputManager.Instance.IsFocused( gameObject )
 				&& EventSystem.current.currentSelectedGameObject == null )
 			{
 				EventSystem.current.SetSelectedGameObject( closeButton );

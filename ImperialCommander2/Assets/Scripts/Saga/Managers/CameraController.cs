@@ -564,7 +564,9 @@ namespace Saga
 			if ( FindObjectOfType<SagaEventManager>().UIShowing
 				|| mButtonDown
 				|| !acceptNavigation
-				|| Input.touchCount > 0 )
+				|| Input.touchCount > 0
+				|| InputManager.Instance.anyPanelsOpen
+				|| InputManager.Instance.uiAnimationsPlaying )
 				return;
 
 			Vector3 forward = camRotator.forward;
@@ -589,23 +591,25 @@ namespace Saga
 					}
 				}
 
+				//TODO instead of arrow keys, make them CTRL+ARROW
+
 				if ( keyCodePressed.Contains( PlayerPrefs.GetString( "mapNavForward" ) )
-					|| Input.GetKey( KeyCode.UpArrow ) )
+					/*|| Input.GetKey( KeyCode.UpArrow )*/ )
 				{
 					transform.position += forward * navigationSpeedModifier;
 				}
 				if ( keyCodePressed.Contains( PlayerPrefs.GetString( "mapNavBack" ) )
-					|| Input.GetKey( KeyCode.DownArrow ) )
+					/*|| Input.GetKey( KeyCode.DownArrow )*/ )
 				{
 					transform.position += -forward * navigationSpeedModifier;
 				}
 				if ( keyCodePressed.Contains( PlayerPrefs.GetString( "mapNavLeft" ) )
-					|| Input.GetKey( KeyCode.LeftArrow ) )
+					/*|| Input.GetKey( KeyCode.LeftArrow )*/ )
 				{
 					transform.position += -right * navigationSpeedModifier;
 				}
 				if ( keyCodePressed.Contains( PlayerPrefs.GetString( "mapNavRight" ) )
-					|| Input.GetKey( KeyCode.RightArrow ) )
+					/*|| Input.GetKey( KeyCode.RightArrow )*/ )
 				{
 					transform.position += right * navigationSpeedModifier;
 				}

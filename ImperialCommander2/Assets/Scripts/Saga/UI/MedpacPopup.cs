@@ -11,11 +11,14 @@ namespace Saga
 		public PopupBase popupBase;
 		public Text continueBtn, medpacCounterText;
 		public TextMeshProUGUI infoText;
+		public GameObject continueButton;
 
 		Action callback;
 
 		public void Show( Action cb )
 		{
+			InputManager.Instance.PushFocus( gameObject );
+
 			popupBase.Show();
 
 			callback = cb;
@@ -43,6 +46,20 @@ namespace Saga
 		{
 			popupBase.Close();
 			callback?.Invoke();
+		}
+
+		private void Update()
+		{
+			if ( InputManager.Instance.GetFocusedInput( gameObject, FocusedInputType.DismissDialog ) )
+			{
+				onClose();
+			}
+
+			if ( InputManager.Instance.IsFocused( gameObject )
+				&& EventSystem.current.currentSelectedGameObject == null )
+			{
+				EventSystem.current.SetSelectedGameObject( continueButton );
+			}
 		}
 	}
 }

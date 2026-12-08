@@ -175,7 +175,7 @@ namespace Saga
 					EventSystem.current.SetSelectedGameObject( startButton.gameObject );
 			}
 
-			if ( InputManager.Instance.HasFocus()
+			if ( InputManager.Instance.IsFocused( gameObject )
 				&& EventSystem.current.currentSelectedGameObject == null )
 			{
 				EventSystem.current.SetSelectedGameObject( cancelButton );

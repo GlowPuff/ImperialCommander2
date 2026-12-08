@@ -17,6 +17,8 @@ namespace Saga
 
 		public void Show()
 		{
+			InputManager.Instance.PushFocus( gameObject );
+
 			titleText.text = DataStore.uiLanguage.sagaMainApp.imperialMenu;
 			threat.text = DataStore.uiLanguage.uiMainApp.debugThreatUC;
 			threatValue.text = DataStore.sagaSessionData.gameVars.currentThreat.ToString();
@@ -96,7 +98,7 @@ namespace Saga
 
 		private void Update()
 		{
-			if ( Input.GetKeyDown( KeyCode.Space ) )
+			if ( InputManager.Instance.GetFocusedInput( gameObject, FocusedInputType.DismissDialog ) )
 				Close();
 		}
 	}
